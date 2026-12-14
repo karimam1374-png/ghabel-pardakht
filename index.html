@@ -96,7 +96,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 #cam.on{display:block}
 #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;color:#fff;padding:30px;font-size:17.5px}
-#frame{position:absolute;left:5%;right:5%;top:30%;height:26%;border:3px solid var(--a2);border-radius:18px;box-shadow:0 0 0 100vmax #0007}
+#frame{position:absolute;left:4%;right:4%;top:27%;height:34%;border:3px solid var(--a2);border-radius:18px;box-shadow:0 0 0 100vmax #0007}
 #frame:before{content:"قیمت روی اتیکت را داخل کادر بگیرید";position:absolute;top:-38px;left:0;right:0;text-align:center;color:#fff;font-size:16.5px;text-shadow:0 1px 4px #000}
 .cb{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-around;padding:20px 16px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000a)}
 .cb button{border:0;color:#fff;background:#ffffff30;border-radius:50%;width:56px;height:56px;font-size:21px;display:grid;place-items:center}
@@ -192,7 +192,7 @@ function itemSheet(o){
   <label>قیمت (${E(S.unit)})</label><input id="ip" inputmode="numeric" autocomplete="off" placeholder="۰" value="${o.p?fmt(o.p):''}"><div class="chips" id="pc"></div>
   <label>عنوان کالا</label><input id="it" autocomplete="off" placeholder="مثلاً شیر پرچرب ۱ لیتری" value="${E(o.t||'')}"><div class="chips" id="tc"></div>
   <label>تعداد</label><div class="qs"><button data-a="q-">−</button><b id="iq">${fd(SH.q)}</b><button data-a="q+">+</button></div>
-  <div class="row"><button class="bt" data-a="isave">${ed?'ذخیره':'ثبت در لیست'}</button>${ed?'':'<button class="bt" data-a="isn">ثبت و اسکن بعدی</button>'}<button class="bt g" data-a="hide">انصراف</button></div>`);
+  <div class="row"><button class="bt" data-a="isave">${ed?'ذخیره':'ثبت در لیست'}</button>${ed?'':'<button class="bt" data-a="isn">ثبت و اسکن بعدی</button>'}${o.thumb?'<button class="bt g" data-a="rescan">عکس دوباره</button>':''}<button class="bt g" data-a="hide">انصراف</button></div>`);
   const ip=$('#ip'),it=$('#it');
   ip.addEventListener('input',()=>{SH.pd=true;const d=digits(ip.value);ip.value=d?fmt(+d):'';markChip()});
   it.addEventListener('input',()=>{SH.td=true});
@@ -223,7 +223,7 @@ function histSheet(){
 function setSheet(){
   SH={};showSheet(`<h3>تنظیمات</h3><label>تم و رنگ‌بندی</label><div class="thm">${THEMES.map(t=>`<button class="th1${S.theme==t.k?' on':''}" data-a="theme:${t.k}"><span class="sw"><i style="background:${t.c[0]}"></i><i style="background:${t.c[1]}"></i><i style="background:${t.c[2]}"></i></span><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>${isApp()?'<p style="color:var(--m);font-size:15px">✓ برنامه به‌صورت مستقل نصب شده است.</p>':`<label>نصب</label><button class="bt" data-a="inst" style="width:100%">نصب به‌صورت برنامه‌ی مستقل</button>`}<label>واحد پول (فقط برای نمایش)</label><div class="seg"><button class="${S.unit=='تومان'?'on':''}" data-a="unit:تومان">تومان</button><button class="${S.unit=='ریال'?'on':''}" data-a="unit:ریال">ریال</button></div>
   <p style="color:var(--m);font-size:13.5px">دقت کنید قیمت روی اتیکت به تومان است یا ریال؛ برنامه همان عددی را که ثبت می‌کنید جمع می‌زند.</p>
-  <p style="color:var(--m);font-size:14px;text-align:center;margin:10px 0 0">نسخه‌ی ۶</p><div class="row"><button class="bt d" data-a="clear">خالی کردن لیست فعلی</button><button class="bt g" data-a="hide">بستن</button></div>`);
+  <p style="color:var(--m);font-size:14px;text-align:center;margin:10px 0 0">نسخه‌ی ۷</p><div class="row"><button class="bt d" data-a="clear">خالی کردن لیست فعلی</button><button class="bt g" data-a="hide">بستن</button></div>`);
 }
 function shareText(){
   const L=S.items.map((x,i)=>`${fd(i+1)}. ${x.t} — ${fd(x.q)} × ${fmt(x.p)} = ${fmt(x.p*x.q)}`);
@@ -239,7 +239,7 @@ async function openCam(){
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
     vid.srcObject=stream;await vid.play().catch(()=>{});
-    track=stream.getVideoTracks()[0];torchOn=false;
+    track=stream.getVideoTracks()[0];torchOn=false;try{track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})}catch(e){}
     let c={};try{c=track.getCapabilities?track.getCapabilities():{}}catch(e){}
     $('#torch').hidden=!c.torch;
   }catch(e){camFail('اجازه‌ی دوربین داده نشد یا دوربین در دسترس نیست. در تنظیمات مرورگر اجازه‌ی دوربین را فعال کنید یا از دکمه‌ی 🖼 استفاده کنید.')}
@@ -266,9 +266,14 @@ function prep(c){ // سیاه‌وسفید + کشیدن کنتراست
   for(let i=0;i<p.length;i+=4){const g=Math.max(0,Math.min(255,(p[i]-mn)*k));p[i]=p[i+1]=p[i+2]=g}
   x.putImageData(d,0,0);return c;
 }
+let BUSY=0;
 async function shot(){
-  const c=grab();if(!c){toast('تصویر آماده نیست');return}
-  closeCam();startOcr(c);
+  if(BUSY)return;BUSY=1;toast('ثابت نگه دارید…');
+  try{
+    const F=[];for(let i=0;i<4;i++){const c=grab();if(c)F.push({c,s:sharp(c)});if(i<3)await sleep(170)}
+    if(!F.length){toast('تصویر آماده نیست');return}
+    F.sort((a,b)=>b.s-a.s);closeCam();startOcr(F[0].c,F[1]&&F[1].c);
+  }finally{BUSY=0}
 }
 $('#file').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
@@ -277,7 +282,6 @@ $('#file').addEventListener('change',async e=>{
   catch(er){$('#proc').style.display='none';toast('خواندن عکس ممکن نشد')}
 });
 
-/* ---------- خواندن قیمت (OCR) ---------- */
 let OCRTOK=0,twP=null,ocrMsg='';
 const TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 function getWorker(){
@@ -290,22 +294,114 @@ function getWorker(){
   })();
   twP.catch(()=>{twP=null});return twP;
 }
-function startOcr(c){
+
+/* --- پردازش تصویر --- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function grayOf(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,g=new Uint8ClampedArray(c.width*c.height);for(let i=0,j=0;i<d.length;i+=4,j++)g[j]=.299*d[i]+.587*d[i+1]+.114*d[i+2];return g}
+function otsu(g){const h=new Uint32Array(256);for(let i=0;i<g.length;i++)h[g[i]]++;let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let sb=0,wb=0,mx=-1,th=127;const n=g.length;for(let t=0;t<256;t++){wb+=h[t];if(!wb)continue;const wf=n-wb;if(!wf)break;sb+=t*h[t];const mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)*(mb-mf);if(v>mx){mx=v;th=t}}return th}
+function small(c,w){const sc=Math.min(1,w/c.width),t=document.createElement('canvas');t.width=Math.max(8,Math.round(c.width*sc));t.height=Math.max(8,Math.round(c.height*sc));t.getContext('2d').drawImage(c,0,0,t.width,t.height);return t}
+function sharp(c){const t=small(c,320),w=t.width,h=t.height,g=grayOf(t);let s=0,s2=0,n=0;for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,l=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];s+=l;s2+=l*l;n++}return n?s2/n-(s/n)*(s/n):0}
+function skewOf(c){ // زاویه‌ی کجی خط‌های متن به درجه
+  const t=small(c,480),w=t.width,h=t.height,g=grayOf(t),th=otsu(g);let dk=0;for(let i=0;i<g.length;i++)if(g[i]<th)dk++;
+  const inv=dk>g.length/2,P=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const f=inv?g[y*w+x]>=th:g[y*w+x]<th;if(f)P.push(x,y)}
+  const n=P.length/2;if(n<80)return 0;const st=Math.max(1,Math.floor(n/6000));
+  const sc=a=>{const r=a*Math.PI/180,co=Math.cos(r),si=Math.sin(r),B=new Float64Array(h+w+6);for(let i=0;i<n;i+=st){const yy=Math.round(P[2*i+1]*co-P[2*i]*si+w);B[yy]++}let q=0;for(let i=0;i<B.length;i++)q+=B[i]*B[i];return q};
+  let best=0,bs=-1;for(let a=-30;a<=30;a+=2){const q=sc(a);if(q>bs){bs=q;best=a}}
+  const c0=best;for(let a=c0-1.5;a<=c0+1.5;a+=.5){const q=sc(a);if(q>bs){bs=q;best=a}}
+  return bs>sc(0)*1.03?best:0;
+}
+function bgOf(c){const x=c.getContext('2d'),f=(a,b)=>x.getImageData(Math.min(c.width-1,a),Math.min(c.height-1,b),1,1).data,P=[f(2,2),f(c.width-3,2),f(2,c.height-3),f(c.width-3,c.height-3)];const m=[0,1,2].map(i=>Math.round(P.reduce((s,p)=>s+p[i],0)/4));return`rgb(${m})`}
+function rotC(c,deg){if(Math.abs(deg)<.4)return c;const r=deg*Math.PI/180,co=Math.abs(Math.cos(r)),si=Math.abs(Math.sin(r)),w=Math.ceil(c.width*co+c.height*si),h=Math.ceil(c.width*si+c.height*co),o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.translate(w/2,h/2);x.rotate(r);x.drawImage(c,-c.width/2,-c.height/2);return o}
+function toCanvas(g,w,h){const o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d'),d=x.createImageData(w,h);for(let i=0,j=0;j<g.length;i+=4,j++){d.data[i]=d.data[i+1]=d.data[i+2]=g[j];d.data[i+3]=255}x.putImageData(d,0,0);return o}
+function pad(c,m){m=m||28;const o=document.createElement('canvas');o.width=c.width+2*m;o.height=c.height+2*m;const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,m,m);return o}
+function grayM(c){ // خاکستری + ماسک (پیکسل‌های شفاف حاصل از چرخش، با میانه‌ی تصویر پر می‌شوند)
+  const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=c.width*c.height,g=new Uint8ClampedArray(n),M=new Uint8Array(n),H=new Uint32Array(256);let cnt=0;
+  for(let i=0,j=0;j<n;i+=4,j++){if(d[i+3]>127){const v=.299*d[i]+.587*d[i+1]+.114*d[i+2];g[j]=v;M[j]=1;H[g[j]]++;cnt++}}
+  let a=0,med=200;for(let t=0;t<256;t++){a+=H[t];if(a>=cnt/2){med=t;break}}
+  for(let j=0;j<n;j++)if(!M[j])g[j]=med;return{g,M}
+}
+function contrast(c,flip){ // کشیدن کنتراست؛ متن همیشه تیره روی زمینه‌ی روشن
+  const w=c.width,h=c.height,{g,M}=grayM(c),H=new Uint32Array(256);for(let i=0;i<g.length;i++)H[g[i]]++;
+  let lo=0,hi=255,a=0;for(;lo<255;lo++){a+=H[lo];if(a>g.length*.02)break}a=0;for(;hi>0;hi--){a+=H[hi];if(a>g.length*.02)break}
+  const k=hi>lo+8?255/(hi-lo):1,th=otsu(g);let dk=0;for(let i=0;i<g.length;i++)if(g[i]<th)dk++;
+  const inv=(dk>g.length/2)!==!!flip;
+  for(let i=0;i<g.length;i++){let v=Math.max(0,Math.min(255,(g[i]-lo)*k));g[i]=!M[i]?255:(inv?255-v:v)}
+  return toCanvas(g,w,h);
+}
+function binar(c,flip){ // آستانه‌ی محلی (Bradley) پس از صاف‌کردن نویز؛ برای نور ناهموار و سایه
+  const w=c.width,h=c.height,{g,M}=grayM(c),th0=otsu(g);let dk=0;for(let i=0;i<g.length;i++)if(g[i]<th0)dk++;
+  if((dk>g.length/2)!==!!flip)for(let i=0;i<g.length;i++)g[i]=255-g[i];
+  const W=w+1,I=new Float64Array(W*(h+1));
+  for(let y=0;y<h;y++){let rs=0;for(let x=0;x<w;x++){rs+=g[y*w+x];I[(y+1)*W+x+1]=I[y*W+x+1]+rs}}
+  const mean=(x,y,r)=>{const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);return(I[y1*W+x1]-I[y0*W+x1]-I[y1*W+x0]+I[y0*W+x0])/((x1-x0)*(y1-y0))};
+  const R=Math.max(12,Math.round(Math.min(w,h)/5)),o=new Uint8ClampedArray(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!M[i]){o[i]=255;continue}const m=mean(x,y,R),sm=mean(x,y,1);o[i]=sm<Math.min(m*.88,m-16)?0:255}
+  return toCanvas(o,w,h);
+}
+function variantsOf(c){
+  const th=skewOf(c),base=rotC(c,-th),first=[{n:'contrast',c:pad(contrast(base))},{n:'binary',c:pad(binar(base))}];
+  const extra=()=>[{c:pad(contrast(rotC(base,10)))},{c:pad(contrast(rotC(base,-10)))},{c:pad(binar(base,1))},{c:pad(binar(rotC(base,18)))},{c:pad(binar(rotC(base,-18)))}];
+  return{th,base,first,extra};
+}
+
+/* --- خواندن قیمت --- */
+async function recog(w,src,psm,wl){
+  await w.setParameters({tessedit_pageseg_mode:psm,tessedit_char_whitelist:wl||''});
+  const r=await w.recognize(src);return r.data;
+}
+const NUMWL='۰۱۲۳۴۵۶۷۸۹0123456789,.،٬';
+function startOcr(c,c2){
   const tok=++OCRTOK;
   itemSheet({thumb:thumbOf(c)});SH.scan=1;OCRTOK=tok;
-  $('#ocs').textContent='⏳ در حال خواندن قیمت… (می‌توانید همین الان خودتان هم بنویسید)';
-  prep(c);
-  getWorker().then(w=>w.recognize(c)).then(r=>{
-    if(tok!==OCRTOK||!SH)return;
-    const res=analyze(r.data),e=$('#ocs');
-    if(!res.prices.length){e.textContent='قیمتی تشخیص داده نشد؛ لطفاً عدد را خودتان وارد کنید.'}
-    else{
-      e.textContent='✓ قیمت‌های پیدا‌شده (اگر اشتباه بود روی گزینه‌ی دیگر بزنید یا خودتان بنویسید):';
-      $('#pc').innerHTML=res.prices.map(p=>`<button class="chip" data-a="pc:${p}" data-v="${p}">${fmt(p)}</button>`).join('');
-      if(!SH.pd){$('#ip').value=fmt(res.prices[0]);markChip()}
+  const st=m=>{if(tok===OCRTOK&&SH){const e=$('#ocs');if(e)e.textContent=m}};
+  st('در حال خواندن قیمت… (می‌توانید همین الان خودتان هم بنویسید)');
+  (async()=>{
+    const w=await getWorker();if(tok!==OCRTOK)return;
+    const V=variantsOf(c),agg=new Map(),titleCnt=new Map();let runs=0;
+    const addRun=(d,src)=>{
+      const res=analyze(d),mx=Math.max(1,...res.cands.map(x=>x.s));
+      res.cands.forEach(x=>{const e=agg.get(x.v)||{v:x.v,votes:0,tot:0,box:null,src:null,bs:0};e.votes++;e.tot+=x.s/mx*(.5+.5*Math.min(100,x.conf)/100);if(x.s>e.bs){e.bs=x.s;e.box=x.box;e.src=src}agg.set(x.v,e)});
+      res.titles.forEach(t=>titleCnt.set(t,(titleCnt.get(t)||0)+1));
+    };
+    const ranked=()=>[...agg.values()].map(e=>({...e,z:e.tot+.4*e.votes})).sort((a,b)=>b.z-a.z);
+    const show=(final)=>{
+      if(tok!==OCRTOK||!SH)return;const R=ranked(),e=$('#ocs');
+      if(!R.length){e.textContent=final?'قیمتی تشخیص داده نشد؛ عدد را خودتان وارد کنید یا عکس دیگری بگیرید.':e.textContent;return}
+      const sure=R[0].votes>=2&&(R.length<2||R[0].z>R[1].z*1.25);
+      e.textContent=final?(sure?'✓ قیمت با اطمینان خوانده شد. اگر اشتباه بود گزینه‌ی دیگر را بزنید یا بنویسید:':'قیمت‌های پیدا‌شده؛ لطفاً درست‌ترین را انتخاب یا اصلاح کنید:'):'در حال بررسی دقیق‌تر… ('+fd(runs)+' مرحله)';
+      $('#pc').innerHTML=R.slice(0,6).map(x=>`<button class="chip" data-a="pc:${x.v}" data-v="${x.v}">${fmt(x.v)}</button>`).join('');
+      if(!SH.pd){$('#ip').value=fmt(R[0].v);markChip()}
+      const T=[...titleCnt.entries()].sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length).map(x=>x[0]).slice(0,6);
+      if(T.length){SH.titles=T;$('#tc').innerHTML=T.map((t,i)=>`<button class="chip" data-a="tc:${i}">${E(t)}</button>`).join('')}
+    };
+    const run=async(v)=>{if(tok!==OCRTOK)return false;const d=await recog(w,v.c,'11','');runs++;addRun(d,v.c);show(false);return true};
+    const agreed=()=>{const R=ranked();return R.length&&R[0].votes>=2&&(R.length<2||R[0].z>R[1].z*1.25)};
+    for(const v of V.first){if(!await run(v))return}
+    if(!agreed()){
+      let ex=V.extra();
+      if(c2){const v2=variantsOf(c2);ex=[v2.first[0],v2.first[1]].concat(ex)}
+      for(const v of ex){if(agreed()||runs>=7)break;st('در حال بررسی دقیق‌تر… ('+fd(runs+1)+')');if(!await run(v))return}
     }
-    if(res.titles.length){$('#tc').innerHTML=res.titles.map((t,i)=>`<button class="chip" data-a="tc:${i}">${E(t)}</button>`).join('');SH.titles=res.titles}
-  }).catch(()=>{if(tok!==OCRTOK||!SH)return;$('#ocs').textContent='⚠️ خواندن خودکار انجام نشد (بار اول باید اینترنت وصل باشد). قیمت و عنوان را دستی وارد کنید.'});
+    if(!agg.size){ // اگر چیزی پیدا نشد: یک بار فقط با ارقام انگلیسی (اتیکت‌های لاتین)
+      st('بررسی ارقام انگلیسی…');
+      for(const v of V.first){if(tok!==OCRTOK)return;const d=await recog(w,v.c,'11','0123456789,.');addRun(d,v.c);runs++}
+      show(false);
+    }
+    // مرحله‌ی تأیید: خواندن مجدد فقط ناحیه‌ی خود عدد، با فهرست مجاز ارقام
+    const top=ranked().slice(0,2);
+    for(const e of top){
+      if(tok!==OCRTOK||!e.box||!e.src)continue;
+      try{
+        const b=e.box,mw=(b.x1-b.x0)*.12+10,mh=(b.y1-b.y0)*.25+8,x0=Math.max(0,b.x0-mw),y0=Math.max(0,b.y0-mh),x1=Math.min(e.src.width,b.x1+mw),y1=Math.min(e.src.height,b.y1+mh);
+        const sc=Math.min(3,Math.max(1,140/Math.max(1,y1-y0))),t=document.createElement('canvas');t.width=Math.round((x1-x0)*sc);t.height=Math.round((y1-y0)*sc);
+        const tx=t.getContext('2d');tx.fillStyle='#fff';tx.fillRect(0,0,t.width,t.height);tx.drawImage(e.src,x0,y0,x1-x0,y1-y0,0,0,t.width,t.height);
+        const d=await recog(w,pad(t,20),'7',NUMWL),txt=nd(d.text||'').replace(/[^\d]/g,'');
+        if(e===top[0]){const d2=await recog(w,pad(t,20),'7','0123456789,.'),t2=nd(d2.text||'').replace(/[^\d]/g,'');if(t2.length>=3&&agg.has(+t2)){const q2=agg.get(+t2);q2.votes+=1;q2.tot+=.6}}
+        if(txt.length>=3&&txt.length<=10&&+txt>=100){const q=agg.get(+txt)||{v:+txt,votes:0,tot:0,box:null,src:null,bs:0};q.votes+=1.5;q.tot+=1;agg.set(+txt,q)}
+      }catch(er){}
+    }
+    show(true);
+  })().catch(()=>{if(tok!==OCRTOK||!SH)return;$('#ocs').textContent='⚠️ خواندن خودکار انجام نشد (بار اول باید اینترنت وصل باشد). قیمت و عنوان را دستی وارد کنید.'});
 }
 function wordsOf(d){
   if(d.words&&d.words.length)return d.words;
@@ -317,20 +413,21 @@ function analyzeWords(words,text){
   words.forEach(w=>{
     const t=nd(w.text||'').replace(/[\u066c\u066b\u060c\u200c\s]/g,'');
     const m=t.match(/\d[\d,.]*\d|\d/g);if(!m||!w.bbox)return;
+    const cf=w.confidence==null?60:w.confidence;if(cf<15)return;
     const h=Math.max(1,w.bbox.y1-w.bbox.y0);
-    m.forEach(s=>{const ds=s.replace(/[,.]/g,'');if(ds.length>=1)nums.push({ds,h,x0:w.bbox.x0,x1:w.bbox.x1,cy:(w.bbox.y0+w.bbox.y1)/2})});
+    m.forEach(s=>{const s2=/^\d{1,3}([.,]\d{3})*[.,]\d{1,2}$/.test(s)?s.replace(/[.,]\d{1,2}$/,''):s,ds=s2.replace(/[,.]/g,'');if(ds.length>=1)nums.push({ds,h,x0:w.bbox.x0,x1:w.bbox.x1,y0:w.bbox.y0,y1:w.bbox.y1,cy:(w.bbox.y0+w.bbox.y1)/2,cf})});
   });
   const all=nums.slice();
-  nums.forEach(a=>nums.forEach(b=>{ // ۱۲۵ ۰۰۰ => ۱۲۵۰۰۰
+  nums.forEach(a=>nums.forEach(b=>{
     if(a===b||b.ds.length!==3||a.ds.length>3)return;
     const hh=Math.max(a.h,b.h);
-    if(Math.abs(a.cy-b.cy)<hh*.5&&b.x0>=a.x1-4&&b.x0-a.x1<hh*1.3)all.push({ds:a.ds+b.ds,h:hh,merged:1});
+    if(Math.abs(a.cy-b.cy)<hh*.5&&b.x0>=a.x1-4&&b.x0-a.x1<hh*1.3)all.push({ds:a.ds+b.ds,h:hh,merged:1,x0:a.x0,x1:b.x1,y0:Math.min(a.y0,b.y0),y1:Math.max(a.y1,b.y1),cf:(a.cf+b.cf)/2});
   }));
-  const seen={},c=[];
+  const seen={};
   all.forEach(n=>{const v=+n.ds;if(n.ds.length<3||n.ds.length>10||v<100)return;
     const sc=n.h*(1+.18*n.ds.length)+(n.merged?n.h*.2:0);
-    if(!seen[v]||seen[v]<sc){seen[v]=sc}});
-  Object.keys(seen).forEach(k=>c.push({v:+k,s:seen[k]}));
+    if(!seen[v]||seen[v].s<sc)seen[v]={s:sc,box:{x0:n.x0,y0:n.y0,x1:n.x1,y1:n.y1},conf:n.cf}});
+  const c=Object.keys(seen).map(k=>({v:+k,s:seen[k].s,box:seen[k].box,conf:seen[k].conf}));
   c.sort((a,b)=>b.s-a.s);
   const titles=[];
   String(text).split('\n').forEach(l=>{
@@ -338,7 +435,8 @@ function analyzeWords(words,text){
     const letters=(t.match(/[\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CCa-zA-Z]/g)||[]).length;
     if(letters>=3&&letters/t.length>.6&&!titles.includes(t))titles.push(t.slice(0,40));
   });
-  return{prices:c.slice(0,6).map(x=>x.v),titles:titles.sort((a,b)=>b.length-a.length).slice(0,6)};
+  const cc=c.slice(0,8);
+  return{cands:cc,prices:cc.slice(0,6).map(x=>x.v),titles:titles.sort((a,b)=>b.length-a.length).slice(0,6)};
 }
 
 /* ---------- رویدادها ---------- */
@@ -352,6 +450,7 @@ document.addEventListener('click',e=>{
   if(k=='file')return $('#file').click();
   if(k=='torch')return torch();
   if(k=='hide')return hideSheet();
+  if(k=='rescan'){hideSheet();return openCam()}
   if(k=='budget')return numSheet('بودجه‌ی این خرید',S.budget,v=>{S.budget=v;save();render()});
   if(k=='nok'){const v=+digits($('#ip').value);if(!v&&SH.cb){toast('مبلغ را وارد کنید');return}const cb=SH.cb;hideSheet();cb(v);return}
   if(k=='nclr'){hideSheet();S.budget=0;save();render();return}
@@ -385,7 +484,7 @@ document.addEventListener('click',e=>{
   }
 });
 if('serviceWorker' in navigator&&location.protocol!='file:'){const had=!!navigator.serviceWorker.controller;let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=1;setTimeout(()=>{const ae=document.activeElement;if(!(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)))location.reload()},300)});navigator.serviceWorker.register('sw.js').then(r=>{try{r.update()}catch(e){}}).catch(()=>{})}
-window.__gp={analyzeWords};
+window.__gp={analyzeWords,skewOf,rotC,contrast,binar,pad,variantsOf,sharp,bgOf};
 applyTheme();render();
 })();
 
