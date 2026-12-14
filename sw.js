@@ -1,5 +1,5 @@
-const C='ghabel-pardakht-v1';
-const CORE=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
+const C='ghabel-pardakht-v3';
+const CORE=['./','font/BNazanin.ttf','index.html','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('ghabel-pardakht-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // cache-first برای فایل‌های خود برنامه؛ فایل‌های خواندن قیمت (tesseract) هم بعد از اولین بار ذخیره می‌شوند
